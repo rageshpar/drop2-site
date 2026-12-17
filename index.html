@@ -595,7 +595,7 @@ new IntersectionObserver(es=>{orderIn=es[0].isIntersecting;fct()}).observe(docum
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;q[a.dataset.add]++;render()});
 document.getElementById('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;q[id]=Math.max(0,Math.min(id==='nu'?brownies():10,q[id]+ +b.dataset.d));render()});
 // Orders land in Kunjal's Google Form. url = .../formResponse, f = entry ids
-const GFORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSeeaSGNObERLlxzqXG_oguWx7wwvcATs0cEOIjL8Bx-F65Fyg/formResponse',f:{id:'entry.155176706',total:'entry.995799713',phone:'entry.760924570',details:'entry.60150310',address:'entry.1525166533'}};
+const GFORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSeeaSGNObERLlxzqXG_oguWx7wwvcATs0cEOIjL8Bx-F65Fyg/formResponse',f:{id:'entry.155176706',total:'entry.995799713',phone:'entry.760924570',details:'entry.60150310',address:'entry.1525166533',when:'entry.450149462',extra:'entry.758026449'}};
 document.getElementById('form').addEventListener('submit',e=>{
  e.preventDefault();
  const v=id=>document.getElementById(id).value.trim();
@@ -616,7 +616,7 @@ document.getElementById('form').addEventListener('submit',e=>{
   msg.innerHTML='<div class="paybox"><p class="paystep">Order '+ID+' is in.</p><p class="note">We\'ll WhatsApp you on '+v('phone')+' to confirm, take payment and sort out '+(del?'delivery':'pickup')+'.</p></div>';
  };
  if(!GFORM.url){done(false);return}
- const fd=new URLSearchParams();const F={id:ID,total:inr(total())+(del?' + delivery':''),phone:'91'+v('phone').replace(/\D/g,'').slice(-10),details:details.split('\n').filter(Boolean).join(' | '),address:del?[v('flat'),v('street'),v('area'),'Bangalore '+v('pin')].filter(Boolean).join(', ')+(v('land')?' (near '+v('land')+')':''):'Pickup'};
+ const fd=new URLSearchParams();const F={when:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}),extra:v('notes')||'-',id:ID,total:inr(total())+(del?' + delivery':''),phone:'91'+v('phone').replace(/\D/g,'').slice(-10),details:details.split('\n').filter(Boolean).join(' | '),address:del?[v('flat'),v('street'),v('area'),'Bangalore '+v('pin')].filter(Boolean).join(', ')+(v('land')?' (near '+v('land')+')':''):'Pickup'};
  for(const k in GFORM.f)fd.append(GFORM.f[k],F[k]);
  fetch(GFORM.url,{method:'POST',mode:'no-cors',body:fd}).then(()=>done(true)).catch(()=>done(false));
 });
