@@ -265,7 +265,7 @@ body.in .ghost.map{opacity:1}
 .man .wrap,.rules .wrap,.drop .wrap,.contact .wrap{position:relative}
 .man .wrap>:not(.gd),.rules .wrap>:not(.gd),.drop .wrap>:not(.gd),.contact .wrap>:not(.gd){position:relative;z-index:1}
 html,body{overflow-x:clip}
-@media(max-width:700px){.man .gd{width:64px;top:-10px}.rules .gd{top:-4px;width:70px}.drop .gd{top:-6px;width:62px}.contact .gd{top:-30px;width:64px}}
+@media(max-width:700px){.man .gd{width:64px;top:-10px}.rules .gd{top:-4px;width:70px}.drop .gd{top:auto;width:58px;margin-top:0}.contact .gd{top:-30px;width:64px}}
 .hero{min-height:0!important;padding:0!important;height:0}
 .man{position:relative;overflow:visible;z-index:0;min-height:58svh!important;padding-block:clamp(36px,5vw,70px)!important}
 .menu,.drop{position:relative;z-index:1}
@@ -355,6 +355,7 @@ nav .links .blk{height:.95em}
 #smooth-content{padding-top:var(--navh,61px)}
 html.gs-pre .gsr{visibility:hidden}
 .sl{padding-bottom:.06em;margin-bottom:-.06em}
+@media(max-width:700px){.drop .wrap>.gd{top:calc(var(--kh,40px) + 18px)!important;right:4%}}
 </style>
 <noscript><style>#loader{display:none}.rv,.rvnav{transform:none!important}.ghost{opacity:.92!important}.man .ghost.map{opacity:.16!important}</style></noscript>
 </head>
@@ -771,6 +772,9 @@ if(G&&window.ScrollTrigger&&!still){
  if(document.body.classList.contains('in')||!document.getElementById('loader'))start();else addEventListener('d2in',start,{once:true});
 }
 }
+
+/* place drop doodle beside the heading, under the kicker */
+{const k=document.querySelector('.drop .kick'),w=document.querySelector('.drop .wrap');const f=()=>{if(k&&w)w.style.setProperty('--kh',(k.offsetHeight+10)+'px')};f();addEventListener('resize',f);document.fonts&&document.fonts.ready.then(f)}
 </script>
 </body>
 </html>
