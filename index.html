@@ -417,7 +417,7 @@ html.ckside nav{padding-right:46px}
 
 <section class="order band" id="order"><div class="wrap">
   <h2 class="D">Order<span class="red">.</span></h2>
-  <p class="up">Bangalore only. Open all week. Build your box, hit order and it comes straight to us. We'll WhatsApp you about payment and timing.</p>
+  <p class="up">Bangalore only. Open all week. Build your box, hit order and it opens WhatsApp with your order ready to send us. We'll reply about payment and timing.</p>
   <div class="grid">
     <div id="items"></div>
     <form class="sum" id="form" novalidate autocomplete="on">
@@ -444,7 +444,7 @@ html.ckside nav{padding-right:46px}
       <label for="notes">Anything else</label><textarea id="notes"></textarea>
       <p id="delnote" class="note delnote">Delivery goes out through Porter or a similar app, and its fee is added separately.</p>
       <button class="cta bigco" id="checkout" type="submit"><span>Order now</span><span id="cototal">₹0</span></button>
-      <p class="note" style="margin:8px 0 0;text-align:center">We'll WhatsApp you to confirm and take payment.</p>
+      <p class="note" style="margin:8px 0 0;text-align:center">Opens WhatsApp with your order. Just hit send.</p>
       <div id="msg" role="status"></div>
     </form>
   </div>
@@ -595,8 +595,7 @@ new IntersectionObserver(es=>{heroIn=es[0].isIntersecting;fct()}).observe(docume
 new IntersectionObserver(es=>{orderIn=es[0].isIntersecting;fct()}).observe(document.getElementById('order'));
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;q[a.dataset.add]++;render()});
 document.getElementById('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;q[id]=Math.max(0,Math.min(id==='nu'?brownies():10,q[id]+ +b.dataset.d));render()});
-// Orders land in Kunjal's Google Form. url = .../formResponse, f = entry ids
-const GFORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSeeaSGNObERLlxzqXG_oguWx7wwvcATs0cEOIjL8Bx-F65Fyg/formResponse',f:{id:'entry.155176706',total:'entry.995799713',phone:'entry.760924570',details:'entry.60150310',address:'entry.1525166533',when:'entry.450149462',extra:'entry.758026449'}};
+// Orders go to Kunjal's WhatsApp (Google Form no longer used)
 document.getElementById('form').addEventListener('submit',e=>{
  e.preventDefault();
  const v=id=>document.getElementById(id).value.trim();
@@ -610,16 +609,12 @@ document.getElementById('form').addEventListener('submit',e=>{
  const ID='D2-'+Date.now().toString(36).slice(-5).toUpperCase();
  const del=v('how')==='Delivery';
  const details=[...sel().map(i=>label(i)+' — '+inr(q[i.id]*i.price)),'Total: '+inr(total())+(del?' + delivery (paid separately)':''),'','Name: '+v('name'),'Phone: '+v('phone'),v('how'),del?'Address: '+[v('flat'),v('street'),v('area'),'Bangalore '+v('pin')].filter(Boolean).join(', ')+(v('land')?' (near '+v('land')+')':''):'Pickup from: '+PICKUP,v('notes')?'Notes: '+v('notes'):''].filter(Boolean).join('\n');
- const btn=document.getElementById('checkout');btn.disabled=true;const was=btn.innerHTML;btn.innerHTML='<span>Sending…</span>';
- const done=ok=>{btn.disabled=false;btn.innerHTML=was;
-  if(!ok){msg.innerHTML='<p class="err">Your order did not go through. Try again, or WhatsApp it to us.</p><a class="cta line placebtn" id="wabtn" target="_blank" rel="noopener">WhatsApp us instead ↗</a>';document.getElementById('wabtn').href='https://wa.me/'+NUM+'?text='+encodeURIComponent('Drop2 order '+ID+'\n'+details);return}
-  document.getElementById('form').classList.add('sent');
-  msg.innerHTML='<div class="paybox"><p class="paystep">Order '+ID+' is in.</p><p class="note">We\'ll WhatsApp you on '+v('phone')+' to confirm, take payment and sort out '+(del?'delivery':'pickup')+'.</p></div>';
- };
- if(!GFORM.url){done(false);return}
- const fd=new URLSearchParams();const F={when:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}),extra:v('notes')||'-',id:ID,total:inr(total())+(del?' + delivery':''),phone:'91'+v('phone').replace(/\D/g,'').slice(-10),details:details.split('\n').filter(Boolean).join(' | '),address:del?[v('flat'),v('street'),v('area'),'Bangalore '+v('pin')].filter(Boolean).join(', ')+(v('land')?' (near '+v('land')+')':''):'Pickup'};
- for(const k in GFORM.f)fd.append(GFORM.f[k],F[k]);
- fetch(GFORM.url,{method:'POST',mode:'no-cors',body:fd}).then(()=>done(true)).catch(()=>done(false));
+ const when=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+ const wa='https://wa.me/'+NUM+'?text='+encodeURIComponent('DROP2 ORDER '+ID+' ('+when+')\n'+details.replace('Pickup from: '+PICKUP,'Pickup'));
+ document.getElementById('form').classList.add('sent');
+ msg.innerHTML='<div class="paybox"><p class="paystep">Order '+ID+' is ready.</p><p class="note">Tap send in WhatsApp so it reaches us. We\'ll reply to confirm, take payment and sort out '+(del?'delivery':'pickup')+'.</p></div><a class="cta placebtn" id="wabtn" target="_blank" rel="noopener">Send on WhatsApp ↗</a>';
+ const w=document.getElementById('wabtn');w.href=wa;
+ try{const o=window.open(wa,'_blank','noopener');if(!o)w.classList.add('ready')}catch(_){w.classList.add('ready')}
 });
 render();
 document.getElementById('form').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('bad')});
